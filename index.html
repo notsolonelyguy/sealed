@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Sealed — everyone answers blind, then all at once</title>
+  <meta name="description" content="Ask a group anything and get honest answers. Everyone replies without seeing anyone else's, then it all reveals at once. No account, no server, works over any chat." />
+  <meta name="theme-color" content="#0c2f3a" />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="Sealed" />
+  <meta property="og:description" content="Blind-first group answers. Nobody anchors on the loudest voice. Reveal it all at once." />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800&family=Newsreader:ital,opsz,wght@0,6..72,400;1,6..72,400;1,6..72,500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230c2f3a'/%3E%3Ccircle cx='16' cy='17' r='6.5' fill='%23a3372f'/%3E%3Cpath d='M16 13.5v7M13 15.5l3-2 3 2M13.5 19h5' stroke='%23f1eee7' stroke-width='1.1' stroke-linecap='round' fill='none'/%3E%3C/svg%3E" />
+</head>
+<body>
+  <p class="privacy" role="note">
+    No account. No server. Answers travel as codes over your own chat and reveal only in <strong>your browser</strong>.
+  </p>
+
+  <header class="masthead">
+    <a class="wordmark" href="./">Sealed<span class="reg">®</span></a>
+    <nav class="topnav"><a href="#how">How it works</a></nav>
+  </header>
+
+  <main>
+    <!-- ============ CREATE (host) ============ -->
+    <section class="view" id="createView">
+      <p class="eyebrow">blind-first group answers</p>
+      <h1>Ask the group.<br /><em>Get the honest version.</em></h1>
+      <p class="lede">
+        The first answer in any group chat anchors every answer after it, and
+        the loudest voice wins dinner, hires and roadmaps alike. Sealed fixes
+        that. Everyone answers without seeing anyone else's, and it all reveals
+        at once. Planning poker figured this out for sprint estimates. This is
+        it for everything else.
+      </p>
+
+      <form id="askForm" class="panel">
+        <label class="field">
+          <span>Your question</span>
+          <textarea id="qText" rows="3" maxlength="280" placeholder="Which logo? Hire or pass? Goa or Gokarna? Are we actually ready to ship?" required></textarea>
+        </label>
+        <label class="field half">
+          <span>Your name <small>(optional, so people know who's asking)</small></span>
+          <input type="text" id="qBy" maxlength="40" placeholder="Sohum" />
+        </label>
+        <button type="submit" class="btn btn-seal">Make it &rarr;</button>
+      </form>
+
+      <div class="panel result" id="askResult" hidden>
+        <h2>Two links. That's the whole tool.</h2>
+        <div class="linkline">
+          <div class="linkline-label"><b>1. Send this to everyone</b><span>they answer blind, one by one or all at once</span></div>
+          <div class="copyrow"><input type="text" id="shareLink" readonly /><button type="button" class="btn btn-ghost sm" data-copy="shareLink">Copy</button></div>
+        </div>
+        <div class="linkline">
+          <div class="linkline-label"><b>2. Keep this for yourself</b><span>paste the codes people send back, reveal everything at once</span></div>
+          <div class="copyrow"><input type="text" id="collectLink" readonly /><button type="button" class="btn btn-ghost sm" data-copy="collectLink">Copy</button></div>
+        </div>
+        <button type="button" class="textlink" id="goCollect">Skip ahead to collecting answers &rarr;</button>
+      </div>
+
+      <section class="how" id="how">
+        <h2>How it works</h2>
+        <ol class="steps">
+          <li><b>You ask.</b> Type a question, get a link. Send it however you already talk to these people.</li>
+          <li><b>They answer blind.</b> Each person sees only the question, never anyone else's answer, and sends back a short sealed code.</li>
+          <li><b>You reveal.</b> Paste the codes in, hit reveal, and every answer appears at once, in a shuffled order. No first-mover advantage, no anchoring, no politics.</li>
+        </ol>
+        <p class="honest">
+          Honest bit: the codes are hidden, not encrypted. A determined snoop
+          with a base64 decoder could peek before the reveal, so Sealed runs on
+          a little trust, the same trust that makes a sealed ballot work. Good
+          enough for a team, a family, a friend group. Not for state secrets.
+        </p>
+      </section>
+    </section>
+
+    <!-- ============ ANSWER (participant) ============ -->
+    <section class="view" id="answerView" hidden>
+      <p class="eyebrow">someone wants your honest answer</p>
+      <p class="asked-by" id="askedBy"></p>
+      <blockquote class="the-question" id="theQuestion"></blockquote>
+      <form id="answerForm" class="panel">
+        <label class="field">
+          <span>Your answer <small>nobody sees this until it's revealed with everyone else's</small></span>
+          <textarea id="aText" rows="3" maxlength="280" placeholder="Say what you actually think. That's the point." required></textarea>
+        </label>
+        <label class="field half">
+          <span>Your name <small>(optional)</small></span>
+          <input type="text" id="aBy" maxlength="40" placeholder="leave blank to stay anonymous" />
+        </label>
+        <button type="submit" class="btn btn-seal">Seal my answer &rarr;</button>
+      </form>
+
+      <div class="panel result" id="answerResult" hidden>
+        <div class="seal-badge" aria-hidden="true">sealed</div>
+        <h2>Sealed. Send this back.</h2>
+        <p class="muted">Copy this code and send it to whoever asked, on the same chat. They can't read it until they reveal all the answers together.</p>
+        <div class="copyrow"><input type="text" id="sealCode" readonly /><button type="button" class="btn btn-ghost sm" data-copy="sealCode">Copy</button></div>
+        <p class="muted small" id="answeredNote"></p>
+      </div>
+    </section>
+
+    <!-- ============ REVEAL (host) ============ -->
+    <section class="view" id="revealView" hidden>
+      <p class="eyebrow">collect and reveal</p>
+      <blockquote class="the-question" id="revealQuestion"></blockquote>
+
+      <form id="revealForm" class="panel">
+        <label class="field">
+          <span>Your own answer <small>(you're allowed an opinion too)</small></span>
+          <textarea id="hostAnswer" rows="2" maxlength="280" placeholder="optional"></textarea>
+        </label>
+        <label class="field">
+          <span>Paste the codes people sent back <small>one per line</small></span>
+          <textarea id="codesIn" rows="5" placeholder="s~... &#10;s~... &#10;s~..."></textarea>
+        </label>
+        <button type="submit" class="btn btn-seal">Reveal all answers</button>
+        <p class="muted small" id="revealCount"></p>
+      </form>
+
+      <div class="panel result reveal-result" id="revealResult" hidden>
+        <h2 id="revealHead">Everyone, at once</h2>
+        <ul class="answers" id="answersList"></ul>
+        <button type="button" class="textlink" id="revealAgain">Add more codes and reveal again</button>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-foot">
+    <p>Built by <a href="https://notsolonelyguy.github.io/personal-website/" rel="noopener">Sohum Dhar</a> as part of an open lab of behaviour experiments. Anchoring, defeated with one link.</p>
+  </footer>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script src="app.js" defer></script>
+</body>
+</html>
